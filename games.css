@@ -316,3 +316,4 @@ header,.ahead{background:radial-gradient(circle at 12% 30%,#ffffff14 0 2px,trans
 .ahead h1{text-shadow:0 2px 0 #7d0b1f}
 .ahead{padding-bottom:10px}
 @media(prefers-reduced-motion:reduce){.bulb{animation:none}}
+.ptag{display:inline-block;vertical-align:middle;font-size:.42em;background:var(--gold,#f2c14e);color:#1d1416;padding:.15em .6em;border-radius:99px;text-shadow:none;letter-spacing:.02em}

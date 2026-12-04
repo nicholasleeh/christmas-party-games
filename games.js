@@ -1,32 +1,6 @@
 window.addEventListener("error",e=>{try{const d=document.getElementById("err")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"err"}));d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:#1d1416;color:#fff;padding:12px 16px;border-radius:12px;font:15px/1.4 system-ui";d.textContent="Something went wrong: "+(e.message||"unknown error")+" (line "+(e.lineno||"?")+")"}catch(x){}});
 {
-const TRIVIA=[
- {q:"How many gifts are given in total across all twelve days of 'The Twelve Days of Christmas'?",o:["78","144","364","12"],a:2},
- {q:"In 'Home Alone,' the McCallister family home is in a suburb of which U.S. city?",o:["New York","Boston","Chicago","Denver"],a:2},
- {q:"In Japan, which fast-food chain's meal is a popular Christmas tradition?",o:["McDonald's","KFC","Burger King","Subway"],a:1},
- {q:"In what language was 'Silent Night' originally written?",o:["Latin","English","German","French"],a:2},
- {q:"In which town was Jesus born, according to the Gospels of Matthew and Luke?",o:["Nazareth","Jerusalem","Bethlehem","Capernaum"],a:2},
- {q:"Rudolph the Red-Nosed Reindeer was created in 1939 as a promotion for which company?",o:["Macy's","Montgomery Ward","Sears","Coca-Cola"],a:1},
- {q:"The poinsettia, a classic Christmas plant, is native to which country?",o:["Brazil","Spain","Mexico","India"],a:2},
- {q:"Which country is credited with starting the modern Christmas tree tradition?",o:["Germany","Sweden","United States","Italy"],a:0},
- {q:"Which of these was NOT one of the three gifts the Magi brought?",o:["Gold","Frankincense","Silver","Myrrh"],a:2},
- {q:"Who wrote 'How the Grinch Stole Christmas!'?",o:["Roald Dahl","Dr. Seuss","Shel Silverstein","Maurice Sendak"],a:1},
- {q:"In How the Grinch Stole Christmas, the Grinch was described with three words. What are they?",open:"Stink, stank, stunk",tb:1},
- {q:"According to the song, what did my true love give to me on the eighth day of Christmas?",open:"Eight maids a-milking",tb:1}
-];
-const ITEMS=[ // names, prices and photos from ShopRite (store 3000), checked 4 Dec 2026; photos saved in images/
- ["Brach's Bobs Peppermint Candy Canes, 12 count",1.99,"images/candy-canes.jpg"],
- ["Swiss Miss Milk Chocolate Hot Cocoa Mix, 16 count",4.99,"images/hot-cocoa.jpg"],
- ["Create A Treat E-Z Build Gingerbread House Cookie Kit",12.99,"images/gingerbread-house.jpg"],
- ["Pillsbury Santa Shape Sugar Cookie Dough, 20 count",4.29,"images/sugar-cookies.jpg"],
- ["Bowl & Basket Whole Milk, one gallon",4.69,"images/milk.jpg"]];
-const CARS=[
- {who:"Sadie",nick:"Sadie's prius",car:"2017 Toyota Prius Base",act:23475,art:"prius",col:"#9a9fa5",sh:"#5f6469",cname:"grey",img:"images/car-prius.jpg",credit:""},
- {who:"Marcelo",nick:"Marcelo's ancient buggy",car:"2006 Chevy Equinox Base (current value)",act:1095,art:"suv",col:"#8a5a32",sh:"#5a3a1e",cname:"bronze",img:"images/car-equinox.jpg",credit:""},
- {who:"Jon Kim",nick:"Jon Kim's van",car:"2016 Honda Odyssey EX",act:32700,art:"van",col:"#1f2f5c",sh:"#121c3a",cname:"navy blue",img:"images/car-odyssey.jpg",credit:""},
- {who:"Maria",nick:"Maria's cube car",car:"2016 Kia Soul Base",act:17400,art:"box",col:"#f8f8f6",sh:"#8f979e",cname:"white",img:"images/car-soul.jpg",credit:""},
- {who:"Nick",nick:"Nick's truck",car:"2016 Toyota Tundra TSS",act:38020,art:"truck",col:"#f8f8f6",sh:"#8f979e",cname:"white",img:"images/car-tundra.jpg",credit:""}
-];
+const {TRIVIA,ITEMS,CARS}=window.GAME_DATA,STORE=window.GAME_STORE||"xmas26";
 // Car drawings: side view, front to the right. body = car shape, win = windows, wx = wheel centres, front/back = light positions
 const CARSHAPE={
  prius:{body:"M22 112 Q22 96 40 92 L88 86 Q118 50 160 46 Q200 46 232 72 L262 96 Q276 100 276 112 L276 120 Q276 126 270 126 L28 126 Q22 126 22 118Z",win:"M98 86 Q122 60 156 55 L156 86Z M164 55 Q196 57 220 78 L228 86 L164 86Z",wx:[78,226],front:[262,100],back:[24,100],line:"M160 90 L160 120"},
@@ -42,7 +16,7 @@ function carSVG(k,cls){const c=CARS[k],p=CARSHAPE[c.art];
  <path d="${p.line}" stroke="${c.sh}" stroke-width="2" fill="none" opacity=".7"/>
  <rect x="${p.front[0]-6}" y="${p.front[1]}" width="14" height="8" rx="3" fill="#f2c14e"/><rect x="${p.back[0]-2}" y="${p.back[1]}" width="8" height="10" rx="2" fill="#c8102e"/>
  ${p.wx.map(x=>`<circle cx="${x}" cy="126" r="22" fill="#1d1416"/><circle cx="${x}" cy="126" r="10" fill="#c9ced3"/><circle cx="${x}" cy="126" r="3" fill="#6b7177"/>`).join("")}</svg>`}
-const carPic=(k,cls)=>{const c=CARS[k];return`<figure class="${cls||"carpic"}"><img src="${esc(c.img)}" alt="${esc(c.cname+" "+c.car)}">${c.credit?`<figcaption>${esc(c.credit)}</figcaption>`:""}</figure>`};
+const carPic=(k,cls)=>{const c=CARS[k];if(!c.img)return`<figure class="${cls||"carpic"} drawn">${carSVG(k)}</figure>`;return`<figure class="${cls||"carpic"}"><img src="${esc(c.img)}" alt="${esc(c.cname+" "+c.car)}">${c.credit?`<figcaption>${esc(c.credit)}</figcaption>`:""}</figure>`};
 // One Away numbers: 5 digits (prices padded with 0), every digit exactly 1 higher or lower, wrapping 9<->0; shown number never starts with 0
 const ACT5=act=>String(act).padStart(5,"0");
 const okGiven=(act,g)=>{const a=ACT5(act);return typeof g==="string"&&g.length===5&&/^\d{5}$/.test(g)&&g[0]!=="0"&&[...g].every((d,i)=>{const x=(+d-+a[i]+10)%10;return x===1||x===9})};
@@ -63,7 +37,7 @@ const STEPS=[
  {v:"checkout-rules",tab:"3. Santa's Shopping Spree rules",n:"3",t:"Santa's Shopping Spree",rules:1,b:["We'll show five everyday holiday items.","Each team guesses the price of all five added together.","You have 90 seconds to agree on your team's total.","When time's up, give the host your total before any prices are revealed.","We reveal the prices one at a time. Closest total wins, then 2nd, 3rd and so on."]},
  {v:"checkout",tab:"Santa's Shopping Spree",n:"3",t:"Santa's Shopping Spree",b:["Santa's Shopping Spree: every team guesses the total of five items."],go:"checkout",g:"checkout"},
  {v:"swap2",tab:"Swap",s:"Swap",t:"Pick-a-team swap",b:["1st place: pick any team and trade gifts with them.","2nd place: pick any team that hasn't swapped yet and trade with them."],from:"checkout",k:"pick"},
- {v:"oneaway-rules",tab:"4. Sleigh Ride Price Guess rules",n:"4",t:"Sleigh Ride Price Guess",rules:1,b:["Five cars: Sadie's, Marcelo's, Jon Kim's, Maria's and Nick's. The cars come up in a random order, and each team is drawn at random to guess one car.","Before the game starts, each team picks one representative. When your car comes up, your representative comes up to make the calls.","You'll see a price where every digit is one away from the car's real price.","For each digit, call higher or lower.","Digits wrap around: one above 9 is 0, and one below 0 is 9.","The team whose representative calls the most digits right wins."]},
+ {v:"oneaway-rules",tab:"4. Sleigh Ride Price Guess rules",n:"4",t:"Sleigh Ride Price Guess",rules:1,b:[`Five cars: ${CARS.map(c=>c.who+"'s").join(", ").replace(/, ([^,]*)$/," and $1")}. The cars come up in a random order, and each team is drawn at random to guess one car.`,"Before the game starts, each team picks one representative. When your car comes up, your representative comes up to make the calls.","You'll see a price where every digit is one away from the car's real price.","For each digit, call higher or lower.","Digits wrap around: one above 9 is 0, and one below 0 is 9.","The team whose representative calls the most digits right wins."]},
  {v:"one-away",tab:"Sleigh Ride Price Guess",n:"4",t:"Sleigh Ride Price Guess",b:["Sleigh Ride Price Guess: call each digit of the car's price up or down."],go:"one-away",g:"oneaway"},
  {v:"swap3",tab:"Swap",s:"Swap",t:"Pick-a-team swap",b:["Same rules as the last swap."],from:"oneaway",k:"pick"},
  {v:"snowhead-rules",tab:"5. Don't Drop the Snow rules",n:"5",t:"Don't Drop the Snow",rules:1,b:["Everyone puts snow (a tissue) on their head. No hands!","Watch the screen and do each action as it comes up. The leader at the front does it with you.","If your snow falls off, you're out. Sit down and cheer on your team.","After the six actions comes the finale: a 30-second snow battle. Try to knock the snow off other teams' heads, but if yours falls off while you try, you're out.","The team with the most members still wearing their snow at the end wins."]},
@@ -77,17 +51,17 @@ const DEF={teams:["Jan–Feb","Mar–Apr","May–Jun","Jul–Sep","Oct–Dec"].m
 const VIEWS=STEPS.map(x=>x.v);
 let HOST=window.MODE!=="tv";
 let S;
-try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem("xmas26")||"{}"))}catch(e){S=structuredClone(DEF)}
+try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(STORE)||"{}"))}catch(e){S=structuredClone(DEF)}
 
 // link to the TV window: BroadcastChannel + localStorage (same browser)
 const QSEC=15,SWSEC=60,COSEC=90;let AUTO=false;
 let room=null,bc=null,TM={id:0,end:0,dur:QSEC,left:QSEC,onTick:null,tag:""};
-try{bc=new BroadcastChannel("xmas26")}catch(e){}
+try{bc=new BroadcastChannel(STORE)}catch(e){}
 const SID=Math.random().toString(36).slice(2);let SEQ=0,ACT=0;
 const payload=()=>({sid:SID,seq:++SEQ,act:ACT,st:S,tm:{run:!!TM.id,left:TM.id?Math.max(0,TM.end-Date.now()):TM.left*1000,dur:TM.dur,tag:TM.tag}});
 const push=()=>{if(!HOST)return;const p=payload();try{bc&&bc.postMessage(p)}catch(e){}
- try{localStorage.setItem("xmas26-live",JSON.stringify(p))}catch(e){}};
-const save=()=>{try{localStorage.setItem("xmas26",JSON.stringify(S))}catch(e){}ACT=Date.now();push()};
+ try{localStorage.setItem(STORE+"-live",JSON.stringify(p))}catch(e){}};
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}ACT=Date.now();push()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>"$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const $=id=>document.getElementById(id);
@@ -112,7 +86,7 @@ drawBanners();
 {let rq=0;addEventListener("resize",()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(drawBanners)})}
 
 // audio chime at time-up
-let ac=null,MUTED=localStorage.getItem("xmas26-mute")==="1";
+let ac=null,MUTED=localStorage.getItem(STORE+"-mute")==="1";
 const beep=()=>{if(MUTED||!HOST)return;try{ac=ac||new AudioContext();[0,.18,.36].forEach((d,i)=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=[784,988,1319][i];v.gain.setValueAtTime(.2,ac.currentTime+d);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.4);o.connect(v).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.45)})}catch(e){}};
 
 // shared timer
@@ -312,7 +286,7 @@ V.freethrow=()=>{const g=GAMES[0];
   S.snow[k]=c==null?(d>0?1:0):Math.max(0,Math.min(10,c+d));upd()};
  $("snowClr").onclick=()=>{S.snow=[null,null,null,null,null];upd()};
 };
-const ACTS=[["🏋️","Squat"],["🔄","Spin around"],["⭐","1 jumping jack"],["⬅️","Slide to the left!"],["➡️","Slide to the right!"],["❌","Criss-cross!"]];
+const {ACTS}=window.GAME_DATA;
 const BATTLE=["⚔️","Snow battle!"],TBSEC=30;
 const actOf=i=>i===-1?BATTLE:ACTS[i]||null;
 const SURVMAX=50;let ACTID=0;const stopActs=()=>{clearInterval(ACTID);ACTID=0};
@@ -374,8 +348,8 @@ document.addEventListener("keydown",e=>{if(!HOST||e.altKey||e.ctrlKey||e.metaKey
  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();goStep(1)}
  if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();goStep(-1)}});
 $("hostbar").addEventListener("click",e=>{if(e.target.id==="nextStep")goStep(1);if(e.target.id==="prevStep")goStep(-1);if(e.target.id==="tvBack"){S.tv=null;save();drawBar();refreshRanks()}
-  if(e.target.closest("#muteBtn")){MUTED=!MUTED;localStorage.setItem("xmas26-mute",MUTED?"1":"0");drawBar()}
- if(e.target.id==="tvOpen"){const w=window.open("tv.html","xmastv","width=1280,height=720");if(!w)e.target.textContent="Pop-up blocked: open tv.html yourself"}});
+  if(e.target.closest("#muteBtn")){MUTED=!MUTED;localStorage.setItem(STORE+"-mute",MUTED?"1":"0");drawBar()}
+ if(e.target.id==="tvOpen"){const w=window.open("tv.html",STORE+"tv","width=1280,height=720");if(!w)e.target.textContent="Pop-up blocked: open tv.html yourself"}});
 
 // ---------- audience screen ----------
 const str=(v,d)=>typeof v==="string"&&v?v.slice(0,60):d;
@@ -466,7 +440,7 @@ function tickAud(){if(HOST||!A)return;const l=aLeft();
 // ---------- modes ----------
 function setMode(){document.body.classList.toggle("aud",!HOST);drawBanners();
  if(!HOST){
-  if(!A){try{const lv=JSON.parse(localStorage.getItem("xmas26-live")||"null");if(lv)apply(lv);else{const st=JSON.parse(localStorage.getItem("xmas26")||"null");if(st)apply({st,tm:{}})}}catch(e){}}
+  if(!A){try{const lv=JSON.parse(localStorage.getItem(STORE+"-live")||"null");if(lv)apply(lv);else{const st=JSON.parse(localStorage.getItem(STORE)||"null");if(st)apply({st,tm:{}})}}catch(e){}}
   renderAud()}}
 function route(){
  if(!HOST){setMode();return}
@@ -481,6 +455,6 @@ window.addEventListener("hashchange",route);
 if(bc)bc.onmessage=e=>{if(!HOST)apply(e.data)};
 setInterval(()=>{if(HOST)push()},2000);
 setInterval(tickAud,250);
-window.addEventListener("storage",e=>{if(!HOST&&e.key==="xmas26-live"&&e.newValue){try{apply(JSON.parse(e.newValue))}catch(x){}}});
+window.addEventListener("storage",e=>{if(!HOST&&e.key===STORE+"-live"&&e.newValue){try{apply(JSON.parse(e.newValue))}catch(x){}}});
 route();
 }

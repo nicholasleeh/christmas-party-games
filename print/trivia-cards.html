@@ -11,7 +11,7 @@ body{margin:0;font-family:Nunito,system-ui,sans-serif;-webkit-print-color-adjust
 .card{width:11in;height:8.5in;position:relative;display:grid;place-items:center;page-break-after:always;break-after:page;overflow:hidden}
 .card:last-child{page-break-after:auto;break-after:auto}
 .card .ring{position:absolute;inset:.35in;border:.14in solid var(--c);border-radius:.5in}
-.card b{font-family:Grandstander,sans-serif;font-size:6.6in;line-height:1;color:var(--c);margin-top:-.3in}
+.card b{font-family:Grandstander,sans-serif;font-size:6.6in;line-height:1;color:var(--c);margin-top:1.1in}
 .card .top,.card .bot{position:absolute;left:0;right:0;text-align:center;font-weight:800;color:#6b5458}
 .card .top{top:.75in;font-size:.32in;letter-spacing:.04em;text-transform:uppercase}
 .card .bot{bottom:.72in;font-size:.42in;color:#1d1416}
@@ -20,10 +20,9 @@ body{margin:0;font-family:Nunito,system-ui,sans-serif;-webkit-print-color-adjust
 </head>
 <body>
 <script>
-// one page per card: team by team, A B C D. Team names match the game's default birthday-month teams.
-const TEAMS=["Jan–Feb","Mar–Apr","May–Jun","Jul–Sep","Oct–Dec"];
-document.body.innerHTML=TEAMS.flatMap(t=>["A","B","C","D"].map(L=>
- `<section class="card ${L}"><div class="ring"></div><div class="top">🎄 Jingle Brains</div><b>${L}</b><div class="bot">Team ${t}</div></section>`)).join("");
+// one set of A B C D, one card per page. Print one copy per team.
+document.body.innerHTML=["A","B","C","D"].map(L=>
+ `<section class="card ${L}"><div class="ring"></div><div class="top">🎄 Jingle Brains</div><b>${L}</b></section>`).join("");
 </script>
 </body>
 </html>

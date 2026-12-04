@@ -14,7 +14,7 @@ body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#1d1416;-webkit-prin
 .half+.half{border-top:2px dashed #b9a3a8}
 .half+.half::before{content:"✂  cut here";position:absolute;top:-.12in;left:.5in;background:#fff;padding:0 .08in;font-size:.13in;color:#8a7277;line-height:.22in}
 .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #b3122e;padding-bottom:.08in;margin-bottom:.16in}
-h1{font-family:Grandstander,sans-serif;font-size:.36in;margin:0;color:#b3122e;line-height:1.05}
+h1{font-family:Grandstander,sans-serif;font-size:.33in;white-space:nowrap;margin:0;color:#b3122e;line-height:1.05}
 .sub{font-weight:800;font-size:.2in;color:#0f5132;margin-top:.04in}
 .team{text-align:right;font-size:.15in;color:#6b5458;font-weight:700}
 .team b{display:block;font-family:Grandstander,sans-serif;font-size:.34in;color:#1d1416;line-height:1.1}
@@ -29,22 +29,19 @@ td.v span{display:inline-block;width:1.65in;border-bottom:1.5px solid #8a7277;he
 .total .l{font-family:Grandstander,sans-serif;font-size:.3in;color:#b3122e;line-height:1}
 .total .l small{display:block;font-family:Nunito,sans-serif;font-size:.13in;color:#6b5458;font-weight:700;margin-top:.04in}
 .total .box{flex:1;height:.62in;border-radius:.1in;background:#fff;border:1.5px solid #d9bcc2;display:flex;align-items:center;padding-left:.15in;font-size:.4in;font-weight:800;color:#b3122e}
+.blank{display:inline-block;border-bottom:1.5px solid #8a7277;width:1.7in;height:.34in;vertical-align:bottom;margin-left:.08in}
+.blank.sm{width:.5in;height:.22in}
+.team{display:flex;align-items:flex-end;font-size:.2in;color:#1d1416;font-weight:800}
 </style>
 </head>
 <body>
-<script src="../data.js"></script>
 <script>
-// one page per team: top half = subround 1, bottom half = subround 2 (cut apart). Items come from data.js, without prices.
-const TEAMS=["Jan–Feb","Mar–Apr","May–Jun","Jul–Sep","Oct–Dec"];
-const B=[window.GAME_DATA.ITEMS,window.GAME_DATA.ITEMS2].filter(b=>Array.isArray(b)&&b.length);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const half=(t,b)=>`<div class="half"><div class="hd"><div><h1>🎁 Santa's Shopping Spree</h1><div class="sub">${B.length>1?`Subround ${b+1} of ${B.length}`:"Guess the total"}</div></div><div class="team">Team<b>${esc(t)}</b></div></div>
- <p class="hint">Jot a guess for each item if it helps, then agree on one total. ${B.length<2?"Closest total wins.":b<B.length-1?"Your dollar difference carries over to the next subround.":"This difference adds to your subround 1 difference. Smallest combined difference wins!"}</p>
- <table>${B[b].map((x,k)=>`<tr><td class="n"><i>${k+1}</i>${esc(x[0])}</td><td class="v">$<span></span></td></tr>`).join("")}</table>
+// one page = two identical sheets (cut apart), one per subround. No team names or items, so it works for any basket.
+const half=()=>`<div class="half"><div class="hd"><div><h1>🎁 Santa's Shopping Spree</h1><div class="sub">Subround <span class="blank sm"></span></div></div><div class="team">Team<span class="blank"></span></div></div>
+ <p class="hint">Jot a guess for each item if it helps, then agree on one total for the whole basket.</p>
+ <table>${[1,2,3,4,5].map(k=>`<tr><td class="n"><i>${k}</i>Item ${k}</td><td class="v">$<span></span></td></tr>`).join("")}</table>
  <div class="total"><div class="l">Our total<small>Hand this to the host</small></div><div class="box">$</div></div></div>`;
-const pages=[];
-TEAMS.forEach(t=>{for(let b=0;b<B.length;b+=2)pages.push(`<section class="page">${half(t,b)}${b+1<B.length?half(t,b+1):'<div class="half"></div>'}</section>`)});
-document.body.insertAdjacentHTML("beforeend",pages.join(""));
+document.body.insertAdjacentHTML("beforeend",`<section class="page">${half()}${half()}</section>`);
 </script>
 </body>
 </html>

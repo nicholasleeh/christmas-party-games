@@ -1,6 +1,18 @@
 window.addEventListener("error",e=>{try{const d=document.getElementById("err")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"err"}));d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:#1d1416;color:#fff;padding:12px 16px;border-radius:12px;font:15px/1.4 system-ui";d.textContent="Something went wrong: "+(e.message||"unknown error")+" (line "+(e.lineno||"?")+")"}catch(x){}});
 {
 const {TRIVIA,ITEMS,CARS}=window.GAME_DATA,STORE=window.GAME_STORE||"xmas26";
+// Santa's Shopping Spree baskets: ITEMS is subround 1, ITEMS2 (optional) is subround 2. Dollar differences carry over.
+const BASKETS=[ITEMS,window.GAME_DATA.ITEMS2].filter(b=>Array.isArray(b)&&b.length),NB=BASKETS.length;
+const coTot=b=>Math.round(BASKETS[b].reduce((s,x)=>s+x[1],0)*100)/100;
+const coNum=v=>parseFloat(String(v).replace(/[$,\s]/g,""));
+const coAll=(st,b)=>st.shown[b]>=BASKETS[b].length;
+const coRow=(st,b,k)=>{const v=coNum(st.guess[b][k]);return isNaN(v)?null:{v,d:Math.round(Math.abs(v-coTot(b))*100)/100}};
+// running difference per team over revealed subrounds 0..upto; null if a revealed subround has no guess
+const coRun=(st,upto,k)=>{let s=0;for(let b=0;b<=upto;b++){if(!coAll(st,b))continue;const x=coRow(st,b,k);if(!x)return null;s+=x.d}return Math.round(s*100)/100};
+const coRank=(st,upto)=>{const g=st.teams.map((_,k)=>({k,d:coRun(st,upto,k)})).filter(x=>x.d!=null).sort((a,b)=>a.d-b.d);return g.map(x=>({...x,place:g.findIndex(y=>y.d===x.d)+1}))};
+const CORULES=NB>1?[`Two subrounds, with ${BASKETS[0].length} everyday holiday items in each basket.`,"For each basket, your team guesses the price of all the items added together.","You have 90 seconds to agree on your team's total. Give it to the host before any prices are revealed.","We reveal the prices one at a time. How far off you were, over or under, is your dollar difference.","Your difference carries over! After both subrounds, the team with the smallest combined difference wins, then 2nd, 3rd and so on."]
+ :["We'll show five everyday holiday items.","Each team guesses the price of all five added together.","You have 90 seconds to agree on your team's total.","When time's up, give the host your total before any prices are revealed.","We reveal the prices one at a time. Closest total wins, then 2nd, 3rd and so on."];
+// Car drawings: side view, front to the right. body = car shape, win = windows, wx = wheel centres, front/back = light positions
 // Car drawings: side view, front to the right. body = car shape, win = windows, wx = wheel centres, front/back = light positions
 const CARSHAPE={
  prius:{body:"M22 112 Q22 96 40 92 L88 86 Q118 50 160 46 Q200 46 232 72 L262 96 Q276 100 276 112 L276 120 Q276 126 270 126 L28 126 Q22 126 22 118Z",win:"M98 86 Q122 60 156 55 L156 86Z M164 55 Q196 57 220 78 L228 86 L164 86Z",wx:[78,226],front:[262,100],back:[24,100],line:"M160 90 L160 120"},
@@ -34,7 +46,7 @@ const STEPS=[
  {v:"freethrow-rules",tab:"2. Snowball Showdown rules",n:"2",t:"Snowball Showdown",rules:1,b:["Teams circle up around the center, evenly spaced, with a standing table in the middle.","Make your snowballs from the wrapping paper you just unwrapped from your gifts. We won't hand out extra paper.","Every team throws 10 snowballs.","Teams take turns throwing, in order.","The team with the most snowballs left on the table wins."]},
  {v:"freethrow",tab:"Snowball Showdown",n:"2",t:"Snowball Showdown",b:["Teams circle up around the center, evenly spaced, with a standing table in the middle.","Make your snowballs from the wrapping paper you just unwrapped from your gifts. We won't hand out extra paper.","Every team throws 10 snowballs.","Teams take turns throwing, in order.","The team with the most snowballs left on the table wins."],go:"freethrow",g:"freethrow"},
  {v:"swap1",tab:"Swap",s:"Swap",t:"Winner swaps with last place",b:["The winning team trades gifts with the last-place team."],from:"freethrow",k:"last"},
- {v:"checkout-rules",tab:"3. Santa's Shopping Spree rules",n:"3",t:"Santa's Shopping Spree",rules:1,b:["We'll show five everyday holiday items.","Each team guesses the price of all five added together.","You have 90 seconds to agree on your team's total.","When time's up, give the host your total before any prices are revealed.","We reveal the prices one at a time. Closest total wins, then 2nd, 3rd and so on."]},
+ {v:"checkout-rules",tab:"3. Santa's Shopping Spree rules",n:"3",t:"Santa's Shopping Spree",rules:1,b:CORULES},
  {v:"checkout",tab:"Santa's Shopping Spree",n:"3",t:"Santa's Shopping Spree",b:["Santa's Shopping Spree: every team guesses the total of five items."],go:"checkout",g:"checkout"},
  {v:"swap2",tab:"Swap",s:"Swap",t:"Pick-a-team swap",b:["1st place: pick any team and trade gifts with them.","2nd place: pick any team that hasn't swapped yet and trade with them."],from:"checkout",k:"pick"},
  {v:"oneaway-rules",tab:"4. Sleigh Ride Price Guess rules",n:"4",t:"Sleigh Ride Price Guess",rules:1,b:[`Five cars: ${CARS.map(c=>c.who+"'s").join(", ").replace(/, ([^,]*)$/," and $1")}. The cars come up in a random order, and each team is drawn at random to guess one car.`,"Before the game starts, each team picks one representative. When your car comes up, your representative comes up to make the calls.","You'll see a price where every digit is one away from the car's real price.","For each digit, call higher or lower.","Digits wrap around: one above 9 is 0, and one below 0 is 9.","The team whose representative calls the most digits right wins."]},
@@ -47,7 +59,7 @@ const STEPS=[
 ];
 const GK=["trivia","freethrow","checkout","oneaway","snowhead"];
 const GNAME={trivia:"Jingle Brains",freethrow:"Snowball Showdown",checkout:"Santa's Shopping Spree",oneaway:"Sleigh Ride Price Guess",snowhead:"Don't Drop the Snow"};
-const DEF={teams:["Jan–Feb","Mar–Apr","May–Jun","Jul–Sep","Oct–Dec"].map(n=>({n,p:0})),q:0,rev:{},done:{},rank:{},correct:{},given:{},snow:[null,null,null,null,null],tvg:"trivia",guess:["","","","",""],shown:0,car:0,calls:{},carRev:{},tv:null,game:0,act:null,surv:[null,null,null,null,null],view:"teams"};
+const DEF={teams:["Jan–Feb","Mar–Apr","May–Jun","Jul–Sep","Oct–Dec"].map(n=>({n,p:0})),q:0,rev:{},done:{},rank:{},correct:{},given:{},snow:[null,null,null,null,null],tvg:"trivia",guess:BASKETS.map(()=>["","","","",""]),shown:BASKETS.map(()=>0),sub:0,car:0,calls:{},carRev:{},tv:null,game:0,act:null,surv:[null,null,null,null,null],view:"teams"};
 const VIEWS=STEPS.map(x=>x.v);
 let HOST=window.MODE!=="tv";
 let S;
@@ -134,7 +146,7 @@ main.addEventListener("change",e=>{const d=e.target.dataset;
  if(d.done){S.done[d.done]=e.target.checked;save();route()}
  const m=e.target.id.match(/^tn(\d)$/);if(m){S.teams[+m[1]].n=e.target.value.trim()||("Team "+(+m[1]+1));save();refreshRanks()}
 });
-main.addEventListener("input",e=>{if(/^g\d$/.test(e.target.id)){S.guess[+e.target.id[1]]=e.target.value;save();V.checkoutRank()}});
+main.addEventListener("input",e=>{if(/^g\d$/.test(e.target.id)){S.guess[S.sub][+e.target.id[1]]=e.target.value;save();V.checkoutRank()}});
 
 const REG=TRIVIA.filter(q=>!q.tb).length,TALLY=-2;
 function tally(st){const c=st.correct||{};
@@ -181,38 +193,44 @@ V.trivia=()=>{
 };
 
 V.checkout=()=>{
- const total=ITEMS.reduce((s,x)=>s+x[1],0),n=S.shown,all=n>=ITEMS.length;
+ const b=S.sub,IT=BASKETS[b],total=coTot(b),n=S.shown[b],all=n>=IT.length,last=b===NB-1,done=BASKETS.every((_,j)=>coAll(S,j));
  main.innerHTML=`<div class="pr"><div>
-  <p class="kicker">Round 3</p><h2 style="font-size:clamp(30px,3.6vw,44px)">Santa's Shopping Spree</h2>
-  <p class="muted">Every team guesses the price of all five items added together. Closest total wins, then 2nd, 3rd, 4th.</p>
-  <div class="tags">${ITEMS.map((x,k)=>`<div class="tag${k<n?"":" hide"}"><img src="${esc(x[2])}" alt=""><span>${esc(x[0])}</span><span class="p">${k<n?money(x[1]):"$?.??"}</span></div>`).join("")}
+  <p class="kicker">Round 3${NB>1?` · Subround ${b+1} of ${NB}`:""}</p><h2 style="font-size:clamp(30px,3.6vw,44px)">Santa's Shopping Spree</h2>
+  ${NB>1?`<div class="row subs" style="margin:6px 0 10px">${BASKETS.map((_,j)=>`<button class="${j===b?"gold":"ghost"}" data-sub="${j}" aria-pressed="${j===b}">Subround ${j+1}</button>`).join("")}</div>`:""}
+  <p class="muted">${NB>1?"Every team guesses the total of this basket. Dollar differences carry over: smallest combined difference after both subrounds wins.":"Every team guesses the price of all five items added together. Closest total wins, then 2nd, 3rd, 4th."}</p>
+  <div class="tags">${IT.map((x,k)=>`<div class="tag${k<n?"":" hide"}"><img src="${esc(x[2])}" alt=""><span>${esc(x[0])}</span><span class="p">${k<n?money(x[1]):"$?.??"}</span></div>`).join("")}
    <div class="tag total${all?"":" hide"}"><i></i><span>Total</span><span class="p">${all?money(total):"$??.??"}</span></div></div>
-  <div class="row" style="margin-top:14px"><button class="gold" id="nextItem" ${all?"disabled":""}>Reveal next price</button><button class="ghost" id="allItems" ${all?"disabled":""}>Reveal all</button><button class="ghost" id="hideItems" ${n?"":"disabled"}>Hide prices</button></div>
+  <div class="row" style="margin-top:14px"><button class="gold" id="nextItem" ${all?"disabled":""}>Reveal next price</button><button class="ghost" id="allItems" ${all?"disabled":""}>Reveal all</button><button class="ghost" id="hideItems" ${n?"":"disabled"}>Hide prices</button>${NB>1&&all&&!last?`<button class="gold" id="nextSub">Next: subround ${b+2}</button>`:""}</div>
  </div><div>
   <div class="gclock" style="margin-bottom:14px"><span class="t" id="cot">${fmt(COSEC)}</span><button id="coGo">Restart ${COSEC}s</button><button class="ghost" id="coStop">Stop</button></div>
-  <h3 style="font-size:24px;margin-bottom:6px">Team guesses</h3>
-  <div id="glist">${S.teams.map((t,k)=>`<div class="guess"><label for="g${k}"><b>${esc(t.n)}</b></label><input id="g${k}" inputmode="decimal" placeholder="$0.00" value="${esc(S.guess[k]||"")}"><span class="rk" id="rk${k}"></span><span class="off" id="of${k}"></span></div>`).join("")}</div>
-  <p class="note">Rankings appear once every price is revealed.</p>
-  ${all?`<button class="ghost" id="autoRank">Use these rankings as the results</button>`:""}
+  <h3 style="font-size:24px;margin-bottom:6px">Team guesses${NB>1?`, subround ${b+1}`:""}</h3>
+  <div id="glist">${S.teams.map((t,k)=>`<div class="guess"><label for="g${k}"><b>${esc(t.n)}</b></label><input id="g${k}" inputmode="decimal" placeholder="$0.00" value="${esc(S.guess[b][k]||"")}"><span class="rk" id="rk${k}"></span><span class="off" id="of${k}"></span></div>`).join("")}</div>
+  <p class="note">${NB>1?"Rankings use the combined difference so far, and appear once every price in this basket is revealed.":"Rankings appear once every price is revealed."}</p>
+  ${done?`<button class="ghost" id="autoRank">Use ${NB>1?"the combined":"these"} rankings as the results</button>`:""}
  </div></div><div style="margin-top:24px">${rankHTML("checkout")}</div>`;
  const paint=l=>{const el=$("cot");if(el){el.textContent=fmt(l);el.classList.toggle("out",!l)}};
  if(TM.id&&TM.tag==="checkout")paint(TM.left);
  $("coGo").onclick=()=>startTimer(COSEC,paint,"checkout");$("coStop").onclick=stopTimer;
  if(AUTO&&!n)startTimer(COSEC,paint,"checkout");
- $("nextItem").onclick=()=>{S.shown++;save();V.checkout()};
- $("allItems").onclick=()=>{S.shown=ITEMS.length;save();V.checkout()};
- $("hideItems").onclick=()=>{S.shown=0;save();V.checkout()};
+ const goSub=j=>{if(j===S.sub)return;S.sub=j;stopTimer();save();AUTO=!S.shown[j];V.checkout();AUTO=false};
+ main.querySelectorAll("[data-sub]").forEach(x=>x.onclick=()=>goSub(+x.dataset.sub));
+ if($("nextSub"))$("nextSub").onclick=()=>goSub(b+1);
+ $("nextItem").onclick=()=>{S.shown[b]++;save();V.checkout()};
+ $("allItems").onclick=()=>{S.shown[b]=IT.length;save();V.checkout()};
+ $("hideItems").onclick=()=>{S.shown[b]=0;save();V.checkout()};
  if($("autoRank"))$("autoRank").onclick=()=>{S.rank.checkout=ranks(S).map(x=>x.k);save();refreshRanks()};
  V.checkoutRank();
 };
 V.checkoutRank=()=>{if(!$("glist"))return;
- const total=ITEMS.reduce((s,x)=>s+x[1],0),all=S.shown>=ITEMS.length;
- const g=S.guess.map((v,k)=>({k,v:parseFloat(String(v).replace(/[$,\s]/g,""))})).filter(x=>!isNaN(x.v)).map(x=>({...x,d:Math.abs(x.v-total)})).sort((a,b)=>a.d-b.d);
- const sfx=["st","nd","rd","th","th"];
+ const b=S.sub,total=coTot(b);
  S.teams.forEach((t,k)=>{$("rk"+k).textContent="";$("of"+k).textContent=""});
- if(!all)return;
- g.forEach((x,r)=>{const place=g.findIndex(y=>y.d===x.d);$("rk"+x.k).textContent=(place+1)+sfx[place];$("of"+x.k).textContent=money(x.d)+(x.v>total?" over":x.v<total?" under":" exactly right!")});
+ if(!coAll(S,b))return;
+ const r=coRank(S,b);
+ S.teams.forEach((t,k)=>{const x=coRow(S,b,k);if(!x)return;const run=coRun(S,b,k);
+  $("of"+k).textContent=money(x.d)+(x.v>total?" over":x.v<total?" under":" exactly right!")+(b>0?` · combined ${run==null?"—":money(run)}`:"")});
+ r.forEach(x=>{$("rk"+x.k).textContent=place(x.place)});
 };
+// final standings: smallest combined difference once every basket is revealed
 
 V["one-away"]=()=>{
  S.given=S.given||{};let fresh=false;CARS.forEach((x,k)=>{if(!okGiven(x.act,S.given[k])){S.given[k]=makeGiven(x.act);fresh=true}});if(!isPerm(S.order,CARS.length)||!isPerm(S.carTeam,CARS.length)){S.order=shuffled(CARS.length);S.carTeam=shuffled(CARS.length);S.car=S.order[0];fresh=true}if(fresh)save();
@@ -361,9 +379,9 @@ function clean(st){st=st&&typeof st==="object"?st:{};const t=Array.isArray(st.te
  return{view:VIEWS.includes(st.view)?st.view:"teams",tv:st.tv==="results"?"results":null,tvg:GK.includes(st.tvg)?st.tvg:"trivia",rank,
   teams:[0,1,2,3,4].map(i=>({n:str(t[i]?.n,"Team "+(i+1)),p:int(t[i]?.p,0,1e7,0)})),
   q:int(st.q,-2,TRIVIA.length-1,0),correct:(()=>{const o={};if(st.correct&&typeof st.correct==="object")for(const k of Object.keys(st.correct))if(/^\d{1,2}$/.test(k)&&Array.isArray(st.correct[k])){const seen=new Set();o[k]=st.correct[k].slice(0,5).map(v=>int(v,0,4,-1)).filter(v=>v>=0&&!seen.has(v)&&!!seen.add(v))}return o})(),rev:boolMap(st.rev),done:boolMap(st.done),
-  guess:[0,1,2,3,4].map(i=>str(g[i]==null?"":String(g[i]),"")),
+  guess:(()=>{const gg=g.some(Array.isArray)?g:[g];return BASKETS.map((_,b)=>{const a=Array.isArray(gg[b])?gg[b]:[];return[0,1,2,3,4].map(i=>str(a[i]==null?"":String(a[i]),""))})})(),sub:int(st.sub,0,NB-1,0),
   snow:[0,1,2,3,4].map(i=>Array.isArray(st.snow)&&st.snow[i]!=null?int(st.snow[i],0,10,null):null),
-  shown:int(st.shown,0,ITEMS.length,0),car:int(st.car,0,CARS.length-1,0),given:(()=>{const o={};if(st.given&&typeof st.given==="object")CARS.forEach((c,k)=>{if(okGiven(c.act,st.given[k]))o[k]=st.given[k]});return o})(),calls,carRev:boolMap(st.carRev),order:isPerm(st.order,CARS.length)?st.order.slice():null,carTeam:isPerm(st.carTeam,CARS.length)?st.carTeam.slice():null,game:int(st.game,0,GAMES.length-1,0),act:st.act&&typeof st.act==="object"?{i:int(st.act.i,-1,ACTS.length-1,0),n:int(st.act.n,0,1e9,0)}:null,surv:[0,1,2,3,4].map(i=>Array.isArray(st.surv)&&st.surv[i]!=null?int(st.surv[i],0,SURVMAX,null):null)}}
+  shown:BASKETS.map((B,b)=>int(Array.isArray(st.shown)?st.shown[b]:(b?0:st.shown),0,B.length,0)),car:int(st.car,0,CARS.length-1,0),given:(()=>{const o={};if(st.given&&typeof st.given==="object")CARS.forEach((c,k)=>{if(okGiven(c.act,st.given[k]))o[k]=st.given[k]});return o})(),calls,carRev:boolMap(st.carRev),order:isPerm(st.order,CARS.length)?st.order.slice():null,carTeam:isPerm(st.carTeam,CARS.length)?st.carTeam.slice():null,game:int(st.game,0,GAMES.length-1,0),act:st.act&&typeof st.act==="object"?{i:int(st.act.i,-1,ACTS.length-1,0),n:int(st.act.n,0,1e9,0)}:null,surv:[0,1,2,3,4].map(i=>Array.isArray(st.surv)&&st.surv[i]!=null?int(st.surv[i],0,SURVMAX,null):null)}}
 let A=null,AT={run:false,end:0,left:0,dur:QSEC,tag:"",rung:false},lastHTML="",lastBoard=null,NOTOWNER=false;
 let lastSid="",lastSeq=0,lastAct=0;
 function unwrap(p){for(let i=0;i<4&&p&&typeof p==="object";i++){if(p.st&&typeof p.st==="object"&&Array.isArray(p.st.teams))return p;p=p.data??p.payload??p.message??p.detail??null}return null}
@@ -380,9 +398,7 @@ function apply(p){p=unwrap(p);if(!p)return;
  renderAud()}
 const aLeft=()=>Math.ceil((AT.run?Math.max(0,AT.end-Date.now()):AT.left)/1000);
 const sfx=place;
-function ranks(st){const total=ITEMS.reduce((s,x)=>s+x[1],0);
- const g=st.guess.map((v,k)=>({k,v:parseFloat(String(v).replace(/[$,\s]/g,""))})).filter(x=>!isNaN(x.v)).map(x=>({...x,d:Math.abs(x.v-total)})).sort((a,b)=>a.d-b.d);
- return g.map(x=>({...x,place:g.findIndex(y=>y.d===x.d)+1,total}))}
+function ranks(st){return BASKETS.every((_,b)=>coAll(st,b))?coRank(st,NB-1):[]}
 const AV={};
 const stepAV=i=>a=>{const s=STEPS[i],r=s.from?(a.rank[s.from]||[]):[];
  return`${s.rules?`<p class="kicker">How to play</p>`:""}<div class="step${s.s?" swap":""}"><div class="n">${s.n??esc(s.s)}</div><div><h3>${esc(s.t)}</h3><ul>${s.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
@@ -397,12 +413,12 @@ AV.trivia=a=>{if(a.q===TALLY||!TRIVIA[a.q])return`<p class="kicker">Final tally<
  ${Q.o?`<div class="opts">${Q.o.map((o,k)=>`<div class="opt${rev?(k===Q.a?" right":" wrong"):""}"><b>${L[k]}</b><span>${esc(o)}</span></div>`).join("")}</div>`
  :rev?`<div class="open">${esc(Q.open)}</div>`:`<div class="open" style="background:var(--tint);color:var(--ink)">Tiebreaker: no cards. Raise your hand first to answer!</div>`}</div>
  <div class="side"><svg class="clock" id="aclk" viewBox="0 0 200 200" role="img" aria-label="Countdown"><circle class="trk" cx="100" cy="100" r="86" fill="none" stroke-width="18"/><circle class="arc" id="aarc" cx="100" cy="100" r="86" fill="none" stroke-width="18" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="540.4"/><text x="100" y="100" text-anchor="middle" dominant-baseline="central" id="atn"></text></svg>${Q.o?`<div class="cardsup" id="aup" hidden>Cards up!</div>`:""}</div></div>`};
-AV.checkout=a=>{const n=a.shown,all=n>=ITEMS.length,total=ITEMS.reduce((s,x)=>s+x[1],0),r=all?ranks(a):[];
- return`<div class="co-head"><div><p class="kicker">Add up all five prices</p><h2 class="big">Santa's Shopping Spree</h2></div>${all?"":`<div class="bigt cot" id="aco"></div>`}</div>
- <div class="prods">${ITEMS.map((x,k)=>`<div class="prod${k<n?"":" hide"}"><img src="${esc(x[2])}" alt=""><span class="nm">${esc(x[0])}</span><span class="p">${k<n?money(x[1]):"$?.??"}</span></div>`).join("")}</div>
+AV.checkout=a=>{const b=a.sub,IT=BASKETS[b],n=a.shown[b],all=n>=IT.length,total=coTot(b),r=all?coRank(a,b):[];
+ return`<div class="co-head"><div><p class="kicker">${NB>1?`Subround ${b+1} of ${NB} · Differences carry over`:"Add up all five prices"}</p><h2 class="big">Santa's Shopping Spree</h2></div>${all?"":`<div class="bigt cot" id="aco"></div>`}</div>
+ <div class="prods">${IT.map((x,k)=>`<div class="prod${k<n?"":" hide"}"><img src="${esc(x[2])}" alt=""><span class="nm">${esc(x[0])}</span><span class="p">${k<n?money(x[1]):"$?.??"}</span></div>`).join("")}</div>
  <div class="co-foot"><div class="tag total${all?"":" hide"}"><span>Total</span><span class="p">${all?money(total):"$??.??"}</span></div>
- <div class="chips">${all&&r.length?r.map(x=>`<div class="chip${x.place===1?" lead":""}"><b>${sfx(x.place)}</b> ${esc(a.teams[x.k].n)} <small>${money(x.v)}, ${money(x.d)} ${x.v>total?"over":x.v<total?"under":"off"}</small></div>`).join("")
-  :a.teams.map((t,k)=>`<div class="chip"><span>${esc(t.n)}</span> <small>${a.guess[k]?"Guess in":"Thinking…"}</small></div>`).join("")}</div></div>`};
+ <div class="chips">${all&&r.length?r.map(x=>{const y=coRow(a,b,x.k);return`<div class="chip${x.place===1?" lead":""}"><b>${sfx(x.place)}</b> ${esc(a.teams[x.k].n)} <small>${money(y.v)}, ${money(y.d)} ${y.v>total?"over":y.v<total?"under":"off"}${b>0?` · combined ${money(x.d)}`:""}</small></div>`}).join("")
+  :a.teams.map((t,k)=>`<div class="chip"><span>${esc(t.n)}</span> <small>${a.guess[b][k]?"Guess in":"Thinking…"}${b>0&&coRun(a,b-1,k)!=null?` · ${money(coRun(a,b-1,k))} so far`:""}</small></div>`).join("")}</div></div>`};
 AV["one-away"]=a=>{const c=CARS[a.car],giv=givenFor(a,a.car),A2=String(c.act).padStart(giv.length,"0"),calls=a.calls[a.car]||[],rev=!!a.carRev[a.car];
  const right=[...giv].filter((d,k)=>calls[k]===dirOf(A2[k],d)).length,grp=giv.length>3?giv.length-3:-1;
  const pos=isPerm(a.order,CARS.length)?a.order.indexOf(a.car)+1:0,tm=isPerm(a.carTeam,CARS.length)?a.teams[a.carTeam[a.car]].n:"";

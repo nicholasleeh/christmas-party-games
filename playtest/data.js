@@ -21,6 +21,12 @@ const ITEMS=[
  ["Practice Yo-Yo Deluxe",7.99,pic("🪀","#ffe3e3")],
  ["Practice Bag of Marbles, 50 count",5.59,pic("🔮","#efe6ff")],
  ["Practice Jumbo Bubble Wand",9.25,pic("🫧","#e3fff2")]];
+const ITEMS2=[
+ ["Practice Teddy Bear, small",6.49,pic("🧸","#fdebd3")],
+ ["Practice Kite with String",11.99,pic("🪁","#e3f4ff")],
+ ["Practice Jigsaw Puzzle, 100 pieces",8.75,pic("🧩","#e8ffe3")],
+ ["Practice Bouncy Ball, 2 pack",1.89,pic("⚽","#f2f2f2")],
+ ["Practice Toy Drum",14.50,pic("🥁","#ffe9f0")]];
 const CARS=[
  {who:"Pat",nick:"Pat's practice hatchback",car:"Pretend Zoomer LX (made up)",act:18250,art:"prius",col:"#c0392b",sh:"#7d241b",cname:"red"},
  {who:"Sam",nick:"Sam's practice SUV",car:"Pretend Trailblazer (made up)",act:4380,art:"suv",col:"#2e8b57",sh:"#1c5636",cname:"green"},
@@ -29,5 +35,5 @@ const CARS=[
  {who:"Chris",nick:"Chris's practice truck",car:"Pretend Haul-It 2500 (made up)",act:41510,art:"truck",col:"#3b6fb6",sh:"#244470",cname:"blue"}
 ];
 const ACTS=[["👏","Clap twice"],["🙌","Hands up"],["🦶","Stand on one foot"],["🐧","Penguin waddle"],["🤸","Touch your toes"],["💃","Shimmy!"]];
-window.GAME_DATA={TRIVIA,ITEMS,CARS,ACTS};
+window.GAME_DATA={TRIVIA,ITEMS,ITEMS2,CARS,ACTS};
 }

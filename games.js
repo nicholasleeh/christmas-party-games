@@ -64,6 +64,11 @@ const VIEWS=STEPS.map(x=>x.v);
 let HOST=window.MODE!=="tv";
 let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(STORE)||"{}"))}catch(e){S=structuredClone(DEF)}
+// saved progress from before subrounds (or a different basket count): reshape Shopping Spree fields
+{const g=Array.isArray(S.guess)?S.guess:[],gg=g.some(Array.isArray)?g:[g];
+ S.guess=BASKETS.map((_,b)=>[0,1,2,3,4].map(i=>Array.isArray(gg[b])&&gg[b][i]!=null?String(gg[b][i]):""));
+ S.shown=BASKETS.map((B,b)=>{const v=Array.isArray(S.shown)?S.shown[b]:(b?0:S.shown);return Number.isInteger(v)?Math.max(0,Math.min(B.length,v)):0});
+ S.sub=Number.isInteger(S.sub)?Math.max(0,Math.min(NB-1,S.sub)):0}
 
 // link to the TV window: BroadcastChannel + localStorage (same browser)
 const QSEC=15,SWSEC=60,COSEC=90;let AUTO=false;
@@ -198,8 +203,8 @@ V.checkout=()=>{
   <p class="kicker">Round 3${NB>1?` · Subround ${b+1} of ${NB}`:""}</p><h2 style="font-size:clamp(30px,3.6vw,44px)">Santa's Shopping Spree</h2>
   ${NB>1?`<div class="row subs" style="margin:6px 0 10px">${BASKETS.map((_,j)=>`<button class="${j===b?"gold":"ghost"}" data-sub="${j}" aria-pressed="${j===b}">Subround ${j+1}</button>`).join("")}</div>`:""}
   <p class="muted">${NB>1?"Every team guesses the total of this basket. Dollar differences carry over: smallest combined difference after both subrounds wins.":"Every team guesses the price of all five items added together. Closest total wins, then 2nd, 3rd, 4th."}</p>
-  <div class="tags">${IT.map((x,k)=>`<div class="tag${k<n?"":" hide"}"><img src="${esc(x[2])}" alt=""><span>${esc(x[0])}</span><span class="p">${k<n?money(x[1]):"$?.??"}</span></div>`).join("")}
-   <div class="tag total${all?"":" hide"}"><i></i><span>Total</span><span class="p">${all?money(total):"$??.??"}</span></div></div>
+  <div class="tags">${IT.map((x,k)=>`<div class="tag${k<n?"":" hide"}"><img src="${esc(x[2])}" alt=""${x[3]==="photo"?' class="ph"':""}><span>${esc(x[0])}</span><span class="p">${k<n?money(x[1]):"$?"}</span></div>`).join("")}
+   <div class="tag total${all?"":" hide"}"><i></i><span>Total</span><span class="p">${all?money(total):"$?"}</span></div></div>
   <div class="row" style="margin-top:14px"><button class="gold" id="nextItem" ${all?"disabled":""}>Reveal next price</button><button class="ghost" id="allItems" ${all?"disabled":""}>Reveal all</button><button class="ghost" id="hideItems" ${n?"":"disabled"}>Hide prices</button>${NB>1&&all&&!last?`<button class="gold" id="nextSub">Next: subround ${b+2}</button>`:""}</div>
  </div><div>
   <div class="gclock" style="margin-bottom:14px"><span class="t" id="cot">${fmt(COSEC)}</span><button id="coGo">Restart ${COSEC}s</button><button class="ghost" id="coStop">Stop</button></div>
@@ -415,9 +420,9 @@ AV.trivia=a=>{if(a.q===TALLY||!TRIVIA[a.q])return`<p class="kicker">Final tally<
  <div class="side"><svg class="clock" id="aclk" viewBox="0 0 200 200" role="img" aria-label="Countdown"><circle class="trk" cx="100" cy="100" r="86" fill="none" stroke-width="18"/><circle class="arc" id="aarc" cx="100" cy="100" r="86" fill="none" stroke-width="18" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="540.4"/><text x="100" y="100" text-anchor="middle" dominant-baseline="central" id="atn"></text></svg>${Q.o?`<div class="cardsup" id="aup" hidden>Cards up!</div>`:""}</div></div>`};
 AV.checkout=a=>{const b=a.sub,IT=BASKETS[b],n=a.shown[b],all=n>=IT.length,total=coTot(b),r=all?coRank(a,b):[];
  return`<div class="co-head"><div><p class="kicker">${NB>1?`Subround ${b+1} of ${NB} · Differences carry over`:"Add up all five prices"}</p><h2 class="big">Santa's Shopping Spree</h2></div>${all?"":`<div class="bigt cot" id="aco"></div>`}</div>
- <div class="prods">${IT.map((x,k)=>`<div class="prod${k<n?"":" hide"}"><img src="${esc(x[2])}" alt=""><span class="nm">${esc(x[0])}</span><span class="p">${k<n?money(x[1]):"$?.??"}</span></div>`).join("")}</div>
- <div class="co-foot"><div class="tag total${all?"":" hide"}"><span>Total</span><span class="p">${all?money(total):"$??.??"}</span></div>
- <div class="chips">${all&&r.length?r.map(x=>{const y=coRow(a,b,x.k);return`<div class="chip${x.place===1?" lead":""}"><b>${sfx(x.place)}</b> ${esc(a.teams[x.k].n)} <small>${money(y.v)}, ${money(y.d)} ${y.v>total?"over":y.v<total?"under":"off"}${b>0?` · combined ${money(x.d)}`:""}</small></div>`}).join("")
+ <div class="prods">${IT.map((x,k)=>`<div class="prod${k<n?"":" hide"}"><img src="${esc(x[2])}" alt=""${x[3]==="photo"?' class="ph"':""}><span class="nm">${esc(x[0])}</span><span class="p">${k<n?money(x[1]):"$?"}</span></div>`).join("")}</div>
+ <div class="co-foot"><div class="tag total${all?"":" hide"}"><span>Total</span><span class="p">${all?money(total):"$?"}</span></div>
+ <div class="chips${NB>1?" multi":""}">${all&&r.length?r.map(x=>{const y=coRow(a,b,x.k);return`<div class="chip${x.place===1?" lead":""}"><b>${sfx(x.place)}</b> ${esc(a.teams[x.k].n)} <small>${NB>1?`${money(y.d)} ${y.v>total?"over":y.v<total?"under":"off"}${b>0?`<br>Combined: <b>${money(x.d)}</b>`:""}`:`${money(y.v)}, ${money(y.d)} ${y.v>total?"over":y.v<total?"under":"off"}`}</small></div>`}).join("")
   :a.teams.map((t,k)=>`<div class="chip"><span>${esc(t.n)}</span> <small>${a.guess[b][k]?"Guess in":"Thinking…"}${b>0&&coRun(a,b-1,k)!=null?` · ${money(coRun(a,b-1,k))} so far`:""}</small></div>`).join("")}</div></div>`};
 AV["one-away"]=a=>{const c=CARS[a.car],giv=givenFor(a,a.car),A2=String(c.act).padStart(giv.length,"0"),calls=a.calls[a.car]||[],rev=!!a.carRev[a.car];
  const right=[...giv].filter((d,k)=>calls[k]===dirOf(A2[k],d)).length,grp=giv.length>3?giv.length-3:-1;

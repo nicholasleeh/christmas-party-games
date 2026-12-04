@@ -25,8 +25,8 @@ const ITEMS2=[ // subround 2: Orlando holiday trip. Hotel and rental car are est
  ["Roundtrip tickets Newark to Orlando (Christmas time)",632.00,"images/orl-flight.jpg","photo"],
  ["2-Day Walt Disney World tickets (Christmas time)",395.76,"images/orl-disney.jpg","photo"],
  ["3-Day Ticket Universal Orlando (Christmas time)",504.99,"images/orl-universal.jpg","photo"],
- ["1 week stay in Orlando hotel",1750.00,"images/orl-hotel.jpg","photo"],
- ["1 week rental car in Orlando",560.00,"images/orl-car.jpg","photo"]];
+ ["1 week stay in Orlando hotel (average, Christmas time)",1750.00,"images/orl-hotel.jpg","photo"],
+ ["1 week rental car in Orlando (average, Christmas time)",560.00,"images/orl-car.jpg","photo"]];
 const CARS=[
  {who:"Sadie",nick:"Sadie's prius",car:"2017 Toyota Prius Base",act:23475,art:"prius",col:"#9a9fa5",sh:"#5f6469",cname:"grey",img:"images/car-prius.jpg",credit:""},
  {who:"Marcelo",nick:"Marcelo's ancient buggy",car:"2006 Chevy Equinox Base (current value)",act:1095,art:"suv",col:"#8a5a32",sh:"#5a3a1e",cname:"bronze",img:"images/car-equinox.jpg",credit:""},

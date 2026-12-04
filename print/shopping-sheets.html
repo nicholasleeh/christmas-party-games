@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Santa's Shopping Spree guess sheets</title>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+@page{size:letter portrait;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#1d1416;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:8.5in;height:11in;display:grid;grid-template-rows:1fr 1fr;page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+.half{position:relative;padding:.45in .6in .4in;display:flex;flex-direction:column}
+.half+.half{border-top:2px dashed #b9a3a8}
+.half+.half::before{content:"✂  cut here";position:absolute;top:-.12in;left:.5in;background:#fff;padding:0 .08in;font-size:.13in;color:#8a7277;line-height:.22in}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #b3122e;padding-bottom:.08in;margin-bottom:.16in}
+h1{font-family:Grandstander,sans-serif;font-size:.36in;margin:0;color:#b3122e;line-height:1.05}
+.sub{font-weight:800;font-size:.2in;color:#0f5132;margin-top:.04in}
+.team{text-align:right;font-size:.15in;color:#6b5458;font-weight:700}
+.team b{display:block;font-family:Grandstander,sans-serif;font-size:.34in;color:#1d1416;line-height:1.1}
+.hint{font-size:.15in;color:#6b5458;margin:0 0 .1in}
+table{width:100%;border-collapse:collapse;font-size:.17in}
+td{padding:.07in 0;vertical-align:bottom}
+td.n{font-weight:700;padding-right:.2in}
+td.n i{font-style:normal;color:#b3122e;font-weight:800;margin-right:.08in}
+td.v{width:1.9in;white-space:nowrap;font-weight:800}
+td.v span{display:inline-block;width:1.65in;border-bottom:1.5px solid #8a7277;height:.24in;vertical-align:bottom;margin-left:.04in}
+.total{margin-top:auto;display:flex;align-items:center;gap:.2in;border:3px solid #b3122e;border-radius:.16in;padding:.14in .22in;background:#fbeef0}
+.total .l{font-family:Grandstander,sans-serif;font-size:.3in;color:#b3122e;line-height:1}
+.total .l small{display:block;font-family:Nunito,sans-serif;font-size:.13in;color:#6b5458;font-weight:700;margin-top:.04in}
+.total .box{flex:1;height:.62in;border-radius:.1in;background:#fff;border:1.5px solid #d9bcc2;display:flex;align-items:center;padding-left:.15in;font-size:.4in;font-weight:800;color:#b3122e}
+</style>
+</head>
+<body>
+<script src="../data.js"></script>
+<script>
+// one page per team: top half = subround 1, bottom half = subround 2 (cut apart). Items come from data.js, without prices.
+const TEAMS=["Jan–Feb","Mar–Apr","May–Jun","Jul–Sep","Oct–Dec"];
+const B=[window.GAME_DATA.ITEMS,window.GAME_DATA.ITEMS2].filter(b=>Array.isArray(b)&&b.length);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const half=(t,b)=>`<div class="half"><div class="hd"><div><h1>🎁 Santa's Shopping Spree</h1><div class="sub">${B.length>1?`Subround ${b+1} of ${B.length}`:"Guess the total"}</div></div><div class="team">Team<b>${esc(t)}</b></div></div>
+ <p class="hint">Jot a guess for each item if it helps, then agree on one total. ${B.length<2?"Closest total wins.":b<B.length-1?"Your dollar difference carries over to the next subround.":"This difference adds to your subround 1 difference. Smallest combined difference wins!"}</p>
+ <table>${B[b].map((x,k)=>`<tr><td class="n"><i>${k+1}</i>${esc(x[0])}</td><td class="v">$<span></span></td></tr>`).join("")}</table>
+ <div class="total"><div class="l">Our total<small>Hand this to the host</small></div><div class="box">$</div></div></div>`;
+const pages=[];
+TEAMS.forEach(t=>{for(let b=0;b<B.length;b+=2)pages.push(`<section class="page">${half(t,b)}${b+1<B.length?half(t,b+1):'<div class="half"></div>'}</section>`)});
+document.body.insertAdjacentHTML("beforeend",pages.join(""));
+</script>
+</body>
+</html>

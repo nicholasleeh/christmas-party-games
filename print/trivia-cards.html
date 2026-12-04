@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jingle Brains answer cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+@page{size:letter landscape;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.card{width:11in;height:8.5in;position:relative;display:grid;place-items:center;page-break-after:always;break-after:page;overflow:hidden}
+.card:last-child{page-break-after:auto;break-after:auto}
+.card .ring{position:absolute;inset:.35in;border:.14in solid var(--c);border-radius:.5in}
+.card b{font-family:Grandstander,sans-serif;font-size:6.6in;line-height:1;color:var(--c);margin-top:-.3in}
+.card .top,.card .bot{position:absolute;left:0;right:0;text-align:center;font-weight:800;color:#6b5458}
+.card .top{top:.75in;font-size:.32in;letter-spacing:.04em;text-transform:uppercase}
+.card .bot{bottom:.72in;font-size:.42in;color:#1d1416}
+.A{--c:#b3122e}.B{--c:#0f5132}.C{--c:#1d4fb8}.D{--c:#b07a00}
+</style>
+</head>
+<body>
+<script>
+// one page per card: team by team, A B C D. Team names match the game's default birthday-month teams.
+const TEAMS=["Jan–Feb","Mar–Apr","May–Jun","Jul–Sep","Oct–Dec"];
+document.body.innerHTML=TEAMS.flatMap(t=>["A","B","C","D"].map(L=>
+ `<section class="card ${L}"><div class="ring"></div><div class="top">🎄 Jingle Brains</div><b>${L}</b><div class="bot">Team ${t}</div></section>`)).join("");
+</script>
+</body>
+</html>
